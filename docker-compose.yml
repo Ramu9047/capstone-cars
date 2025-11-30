@@ -1,0 +1,45 @@
+version: '3.8'
+services:
+  mongo:
+    image: mongo:6
+    container_name: capstone-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    ports:
+      - 27017:27017
+
+  express:
+    build: ./express
+    container_name: capstone-express
+    restart: unless-stopped
+    ports:
+      - 4000:4000
+    environment:
+      - MONGO_URL=mongodb://mongo:27017/capstone
+    depends_on:
+      - mongo
+
+  backend:
+    build: ./backend
+    container_name: capstone-django
+    restart: unless-stopped
+    ports:
+      - 8000:8000
+    environment:
+      - DATABASE_URL=mongodb://mongo:27017/capstone
+    depends_on:
+      - mongo
+
+  frontend:
+    build: ./frontend
+    container_name: capstone-frontend
+    restart: unless-stopped
+    ports:
+      - 3000:3000
+    depends_on:
+      - backend
+      - express
+
+volumes:
+  mongo-data:
